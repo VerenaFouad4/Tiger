@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pharmaceutical Water System Bioburden & Microbial Monitoring System</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #1F497D;
+      --primary-dark: #143256;
+      --primary-light: #EBF2FA;
+      --accent: #008080;
+      --bg: #F4F7FA;
+      --card-bg: #FFFFFF;
+      --text: #2C3E50;
+      --text-muted: #6C7A89;
+      --border: #DDE4EC;
+      
+      --pass-bg: #D9EAD3;
+      --pass-text: #274E13;
+      --near-bg: #CFE2F3;
+      --near-text: #0B5394;
+      --alert-bg: #FCE5CD;
+      --alert-text: #B45F06;
+      --action-bg: #EAD1DC;
+      --action-text: #4C1130;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 20px 30px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .header-title h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title p {
+      font-size: 0.85rem;
+      opacity: 0.85;
+      margin-top: 3px;
+    }
+
+    .developer-tag {
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 3px 10px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-top: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      background: rgba(255,255,255,0.12);
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .nav-btn.active {
+      background: #FFFFFF;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 25px auto;
+      padding: 0 20px;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .card-header h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background-color: #fff;
+      transition: border-color 0.2s ease;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(31,73,125,0.1);
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+    }
+
+    .pill-btn {
+      background: #E2E8F0;
+      color: #334155;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pill-btn:hover {
+      background: #CBD5E1;
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn {
+      padding: 9px 18px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-success {
+      background-color: #27AE60;
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background-color: #219150;
+    }
+
+    .btn-warning {
+      background-color: #D35400;
+      color: #fff;
+    }
+
+    .btn-warning:hover {
+      background-color: #BA4A00;
+    }
+
+    .btn-secondary {
+      background-color: #E2E8F0;
+      color: #334155;
+    }
+
+    .btn-secondary:hover {
+      background-color: #CBD5E1;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    th {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      padding: 10px 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--primary-dark);
+    }
+
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #F8FAFC;
+    }
+
+    tbody tr:hover {
+      background-color: #F1F5F9;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .badge-pass {
+      background-color: var(--pass-bg);
+      color: var(--pass-text);
+      border: 1px solid #B6D7A8;
+    }
+
+    .badge-near {
+      background-color: var(--near-bg);
+      color: var(--near-text);
+      border: 1px solid #9FC5E8;
+    }
+
+    .badge-alert {
+      background-color: var(--alert-bg);
+      color: var(--alert-text);
+      border: 1px solid #F9CB9C;
+    }
+
+    .badge-action {
+      background-color: var(--action-bg);
+      color: var(--action-text);
+      border: 1px solid #D5A6BD;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .stat-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      text-align: center;
+    }
+
+    .stat-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .input-cfu {
+      width: 100px;
+      padding: 6px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+    }
+
+    .input-cfu:focus {
+      border-color: var(--primary);
+    }
+
+    .info-banner {
+      background-color: var(--primary-light);
+      border-right: 4px solid var(--primary);
+      padding: 10px 15px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: var(--primary-dark);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 25px;
+      left: 25px;
+      background-color: #27AE60;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- App Header -->
+  <header>
+    <div class="header-title">
+      <h1><i class="fa-solid fa-droplet"></i> Pharmaceutical Water System Microbial Monitoring & Traceability</h1>
+      <p>Water System Bioburden Tracking, Microbial Trend Drift & Data Integrity Analysis</p>
+      <div class="developer-tag"><i class="fa-solid fa-code"></i> Developed by <strong>Gerges Fouad</strong></div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-btn active" onclick="switchTab('daily')"><i class="fa-solid fa-calendar-day"></i> Daily Routine Entry</button>
+      <button class="nav-btn" onclick="switchTab('point-history')"><i class="fa-solid fa-chart-line"></i> Point Integrity & Trends</button>
+      <button class="nav-btn" onclick="switchTab('master-log')"><i class="fa-solid fa-database"></i> Master Historical Log</button>
+      <button class="nav-btn" onclick="switchTab('master-points')"><i class="fa-solid fa-list-check"></i> Master Point Specifications (100 Points)</button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- TAB 1: DAILY ROUTINE ENTRY -->
+    <section id="tab-daily" class="tab-content active">
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fa-solid fa-pen-to-square"></i> Daily Sampling Routine Entry</h2>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="exportSingleDayCSV()"><i class="fa-solid fa-file-csv"></i> Export Day CSV (D.M.Y)</button>
+            <button class="btn btn-primary" onclick="printDailyComplianceReport()"><i class="fa-solid fa-print"></i> Print Compliance Report</button>
+            <button class="btn btn-success" onclick="saveDailyResults()"><i class="fa-solid fa-floppy-disk"></i> Save Today's Results to Master Log</button>
+          </div>
+        </div>
+
+        <div class="info-banner">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>Select the Day and Date to display scheduled points plus Daily points. Enter CFU counts to see real-time color compliance evaluation.</span>
+        </div>
+
+        <div class="controls-grid" style="margin-bottom: 15px;">
+          <div class="form-group">
+            <label><i class="fa-solid fa-calendar-week"></i> 1. Select Day:</label>
+            <select id="dailyDaySelect" class="form-control" onchange="updateDateFromDay()">
+              <option value="Sunday">Sunday</option>
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday (Weekend)</option>
+              <option value="Saturday">Saturday (Weekend)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fa-solid fa-calendar-day"></i> 2. Enter Date:</label>
+            <input type="date" id="dailyDatePicker" class="form-control" onchange="updateDailyDate()">
+          </div>
+
+          <div class="form-group">
+            <label><i class="fa-solid fa-filter"></i> Total Sampling Points Scheduled:</label>
+            <div id="dailyPointsCountBadge" style="font-weight: 700; color: var(--primary); font-size: 1.1rem; padding: 6px 0;">-- Points</div>
+          </div>
+        </div>
+
+        <!-- Water Classification Filter Pills (Daily Entry) -->
+        <div style="margin-bottom: 15px;">
+          <label style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;"><i class="fa-solid fa-filter"></i> Filter by Water Classification / Grade:</label>
+          <div class="filter-pills" id="classificationFilterPills">
+            <button type="button" class="pill-btn active" onclick="filterByClass('All', this)">All Classes</button>
+            <button type="button" class="pill-btn" onclick="filterByClass('City Water', this)">City Water</button>
+            <button type="button" class="pill-btn" onclick="filterByClass('Pretreated Water', this)">Pretreated Water</button>
+            <button type="button" class="pill-btn" onclick="filterByClass('Treated Water', this)">Treated Water</button>
+            <button type="button" class="pill-btn" onclick="filterByClass('Purified Water', this)">Purified Water</button>
+            <button type="button" class="pill-btn" onclick="filterByClass('WFI', this)">WFI</button>
+            <button type="button" class="pill-btn" onclick="filterByClass('Pure Steam', this)">Pure Steam</button>
+          </div>
+        </div>
+
+        <!-- Quick Data Entry Accelerator Toolbar -->
+        <div style="background: #FFFFFF; border: 1.5px dashed #B0C4DE; border-radius: 8px; padding: 12px 15px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-weight: 700; color: var(--primary); font-size: 0.95rem;"><i class="fa-solid fa-bolt" style="color: #F39C12;"></i> Data Entry Accelerators:</span>
+            <button type="button" class="btn" style="background-color: #27AE60; color:#fff; padding: 6px 12px; font-size: 0.85rem;" onclick="setAllZeros()"><i class="fa-solid fa-check-double"></i> Set All Points to 0</button>
+            <button type="button" class="btn" style="background-color: #2980B9; color:#fff; padding: 6px 12px; font-size: 0.85rem;" onclick="fillEmptyWithZeros()"><i class="fa-solid fa-wand-magic-sparkles"></i> Fill Blank with 0</button>
+            <button type="button" class="btn" style="background-color: #95A5A6; color:#fff; padding: 6px 12px; font-size: 0.85rem;" onclick="clearDailyInputs()"><i class="fa-solid fa-rotate-left"></i> Clear</button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; color: #2C3E50;">
+            <input type="checkbox" id="defaultZeroToggle" checked style="width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer;">
+            <label for="defaultZeroToggle" style="cursor: pointer;">Auto-default unentered point to 0 CFU</label>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table id="dailyTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Point ID</th>
+                <th>Location / Description</th>
+                <th>Classification</th>
+                <th>System / Loop</th>
+                <th>Count (CFU)</th>
+                <th>Unit</th>
+                <th>Alert Limit</th>
+                <th>Action Limit</th>
+                <th>Compliance & Visual Status</th>
+                <th>Organism ID</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="dailyTableBody">
+              <!-- Loaded dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: POINT INTEGRITY & CHRONOLOGICAL BEHAVIOR -->
+    <section id="tab-point-history" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fa-solid fa-chart-line"></i> Single Point Historical Integrity & Microbial Trend Analysis</h2>
+        </div>
+
+        <div class="controls-grid" style="margin-bottom: 20px;">
+          <div class="form-group" style="grid-column: span 2;">
+            <label><i class="fa-solid fa-magnifying-glass"></i> Search / Select Sampling Point:</label>
+            <select id="pointSearchSelect" class="form-control" onchange="loadPointHistory()">
+              <!-- Populated via JS -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Location / Description:</label>
+            <input type="text" id="pointMetaLocation" class="form-control" readonly style="background:#f1f5f9;">
+          </div>
+          <div class="form-group">
+            <label>Water Grade & Limits:</label>
+            <input type="text" id="pointMetaGrade" class="form-control" readonly style="background:#f1f5f9;">
+          </div>
+        </div>
+
+        <!-- Multi-period Stats -->
+        <div class="card-header" style="border-top: 1px solid var(--border); padding-top: 15px; margin-bottom: 12px;">
+          <h3 style="font-size: 1rem; color: var(--primary);"><i class="fa-solid fa-clock-rotate-left"></i> Multi-Period Compliance & Statistical Trend Overview</h3>
+        </div>
+
+        <div class="stats-grid" id="pointStatsGrid">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- Trend Chart -->
+        <div style="background: #fff; padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 20px; height: 320px;">
+          <canvas id="trendChartCanvas"></canvas>
+        </div>
+
+        <!-- Point Chronological History Table -->
+        <div class="card-header" style="margin-top: 25px;">
+          <h3 style="font-size: 1rem; color: var(--primary);"><i class="fa-solid fa-timeline"></i> Chronological Test History & Microbial Behavior Audit Trail</h3>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Test #</th>
+                <th>Date</th>
+                <th>Day</th>
+                <th>Count (CFU)</th>
+                <th>Alert</th>
+                <th>Action</th>
+                <th>Evaluation Status</th>
+                <th>Microbial Behavior Drift</th>
+                <th>Organism ID</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="pointHistoryTableBody">
+              <tr><td colspan="10" style="text-align: center; color: var(--text-muted); padding: 20px;">Select a point to display its complete chronological history</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MASTER LOG -->
+    <section id="tab-master-log" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fa-solid fa-database"></i> Cumulative Master Historical Log & Custom Date Range Analytics</h2>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end;">
+            <div class="form-group" style="margin: 0;">
+              <label style="font-size:0.75rem;">From Date:</label>
+              <input type="date" id="filterFromDate" class="form-control" style="padding: 5px 8px; font-size:0.85rem;" onchange="renderMasterLogTable()">
+            </div>
+            <div class="form-group" style="margin: 0;">
+              <label style="font-size:0.75rem;">To Date:</label>
+              <input type="date" id="filterToDate" class="form-control" style="padding: 5px 8px; font-size:0.85rem;" onchange="renderMasterLogTable()">
+            </div>
+            <!-- Water Class Analytics Filter Dropdown -->
+            <div class="form-group" style="margin: 0;">
+              <label style="font-size:0.75rem;">Water Class:</label>
+              <select id="filterWaterClass" class="form-control" style="padding: 5px 8px; font-size:0.85rem;" onchange="renderMasterLogTable()">
+                <option value="All">All Classes</option>
+                <option value="City Water">City Water</option>
+                <option value="Pretreated Water">Pretreated Water</option>
+                <option value="Treated Water">Treated Water</option>
+                <option value="Purified Water">Purified Water</option>
+                <option value="WFI">WFI</option>
+                <option value="Pure Steam">Pure Steam</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary" onclick="resetDateFilter()" style="padding: 6px 12px; font-size: 0.85rem;" title="Reset Filters"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+            <button class="btn btn-secondary" onclick="exportToCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+            <button class="btn btn-success" onclick="exportBackup()"><i class="fa-solid fa-floppy-disk"></i> 💾 Export Backup</button>
+            <button class="btn btn-warning" onclick="document.getElementById('restoreFileInput').click()"><i class="fa-solid fa-upload"></i> 📂 Restore Backup</button>
+            <input type="file" id="restoreFileInput" style="display:none;" accept=".json" onchange="restoreBackup(event)">
+            <button class="btn btn-primary" onclick="clearAllData()"><i class="fa-solid fa-trash"></i> Clear Log</button>
+          </div>
+        </div>
+
+        <!-- Custom Range Trend Chart & Loops Comparison -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 15px; margin-bottom: 20px;">
+          <div style="background: #fff; padding: 15px; border-radius: 8px; border: 1px solid var(--border); height: 280px;">
+            <canvas id="customRangeTrendCanvas"></canvas>
+          </div>
+          <div style="background: #fff; padding: 15px; border-radius: 8px; border: 1px solid var(--border); height: 280px;">
+            <canvas id="loopsChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="info-banner">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>All test results saved from the Daily Routine sheet accumulate here automatically and remain stored permanently in your browser. Use Water Class filter above to update graphs dynamically.</span>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Day</th>
+                <th>Point ID</th>
+                <th>Location</th>
+                <th>Classification</th>
+                <th>Count (CFU)</th>
+                <th>Unit</th>
+                <th>Alert</th>
+                <th>Action</th>
+                <th>Compliance Status</th>
+                <th>Organism ID</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="masterLogTableBody">
+              <!-- Loaded from LocalStorage -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MASTER POINTS SPECIFICATIONS -->
+    <section id="tab-master-points" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fa-solid fa-list-check"></i> Master Sampling Points Specifications (100 Points)</h2>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Point ID</th>
+                <th>Location</th>
+                <th>System / Loop</th>
+                <th>Classification</th>
+                <th>Schedule</th>
+                <th>Alert Limit</th>
+                <th>Action Limit</th>
+                <th>Unit</th>
+                <th>Volume</th>
+                <th>Test Method</th>
+              </tr>
+            </thead>
+            <tbody id="masterPointsTableBody">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"><i class="fa-solid fa-check-circle"></i> <span>Saved successfully</span></div>
+
+  <script>
+    const masterPoints = [{"id": "SP1.1-14", "location": "After heat exchanger", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Daily (Sun-Thu)", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "P1.SP-19", "location": "After heat exchanger – Transition Tank", "loop": "Pretreatment / Water Plant", "classification": "Purified Water", "schedule": "Daily (Sun-Thu)", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-11", "location": "Return to Tank 10,000 L after heat exchanger", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Daily (Sun-Thu)", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "SP1.2-02", "location": "PW return loop critical sample valve", "loop": "Soft-Gelatin", "classification": "Purified Water", "schedule": "Daily (Sun-Thu)", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "SP1.2-03", "location": "PW return loop critical sample valve", "loop": "Soft-Gelatin", "classification": "Purified Water", "schedule": "Daily (Sun-Thu)", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-01", "location": "VG 1200 & FBD", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-02", "location": "Binder solution preparation", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-03", "location": "VG 600 & Oven", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-04", "location": "Wash bay behind preparation corridor", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-05", "location": "Wash bay behind dirty room", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-06", "location": "Dispensing wash point", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-13", "location": "Binder solution preparation 2", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-14", "location": "Coating 3", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-15", "location": "CIP", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-16", "location": "Wet granulation area 2", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-17", "location": "Sieving and milling", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-18", "location": "Wet granulation", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-19", "location": "Wet granulation", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-20", "location": "Sieving / Milling Room 01G127", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-21", "location": "Wet granulation Room 01G129", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-22", "location": "Solution Preparation Room 01G132", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-23", "location": "Technical area", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-24", "location": "Coating Room", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-25", "location": "Washing Room", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-26", "location": "Washing Room", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "SP1.2-01", "location": "PW tank discharge sample valve", "loop": "Soft-Gelatin", "classification": "Purified Water", "schedule": "Sunday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "P1.SP-00", "location": "City Water inlet", "loop": "Pretreatment / Water Plant", "classification": "City Water", "schedule": "Monday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "P1.SP-01", "location": "After chlorination", "loop": "Pretreatment / Water Plant", "classification": "Pretreated Water", "schedule": "Monday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "P1.SP-02", "location": "Before multimedia filter – top inlet", "loop": "Pretreatment / Water Plant", "classification": "Treated Water", "schedule": "Monday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "P1.SP-03", "location": "After multimedia filter – bottom outlet", "loop": "Pretreatment / Water Plant", "classification": "Treated Water", "schedule": "Monday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "P1.SP-04", "location": "Softener 1 – top inlet", "loop": "Pretreatment / Water Plant", "classification": "Treated Water", "schedule": "Monday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "P1.SP-05", "location": "Softener 1 – bottom outlet", "loop": "Pretreatment / Water Plant", "classification": "Treated Water", "schedule": "Monday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "P1.SP-06", "location": "Softener 2 manual inlet", "loop": "Pretreatment / Water Plant", "classification": "Treated Water", "schedule": "Tuesday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "P1.SP-07", "location": "Softener 2 bottom outlet", "loop": "Pretreatment / Water Plant", "classification": "Treated Water", "schedule": "Tuesday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "P1.SP-08", "location": "Pretreated water before 10 µm filter", "loop": "Pretreatment / Water Plant", "classification": "Treated Water", "schedule": "Tuesday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "P1.SP-17", "location": "Pump delivery – Transition Tank", "loop": "Pretreatment / Water Plant", "classification": "Treated Water", "schedule": "Tuesday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "P1.SP-18", "location": "Before heat exchanger – Transition Tank", "loop": "Pretreatment / Water Plant", "classification": "Treated Water", "schedule": "Tuesday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "SP1.1-01", "location": "Ground Floor – Wet Chemistry Lab", "loop": "QC Loop", "classification": "Purified Water", "schedule": "Tuesday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "SP1.1-02", "location": "Ground Floor – Dissolution Lab", "loop": "QC Loop", "classification": "Purified Water", "schedule": "Tuesday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "SP1.1-04", "location": "Ground Floor – Washing Bay", "loop": "QC Loop", "classification": "Purified Water", "schedule": "Tuesday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "P1.SP-09", "location": "After 10 µm filter", "loop": "Pretreatment / Water Plant", "classification": "Treated Water", "schedule": "Wednesday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "P1.SP-10", "location": "After 5 µm filter – before 1st stage", "loop": "Pretreatment / Water Plant", "classification": "Treated Water", "schedule": "Wednesday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "P1.SP-11", "location": "After 5 µm filter – before 2nd stage", "loop": "Pretreatment / Water Plant", "classification": "Treated Water", "schedule": "Wednesday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "SP1.1-07", "location": "Washing Decontamination 1", "loop": "QC Loop", "classification": "Purified Water", "schedule": "Wednesday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "SP1.1-08", "location": "Washing Decontamination 2", "loop": "QC Loop", "classification": "Purified Water", "schedule": "Wednesday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "SP1.1-09", "location": "Media Preparation – 2nd Floor", "loop": "QC Loop", "classification": "Purified Water", "schedule": "Wednesday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1.2-01", "location": "Wash Bay Room 08F010", "loop": "Soft-Gelatin", "classification": "Purified Water", "schedule": "Wednesday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1.2-02", "location": "Speedy Gel Room 08F017", "loop": "Soft-Gelatin", "classification": "Purified Water", "schedule": "Wednesday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1.2-03", "location": "CIP & Service Unit 08F041", "loop": "Soft-Gelatin", "classification": "Purified Water", "schedule": "Wednesday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1.2-04", "location": "Speedy Mix Room 08F018", "loop": "Soft-Gelatin", "classification": "Purified Water", "schedule": "Wednesday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "P1.SP-12", "location": "From 1st-stage to 2nd-stage R.O.", "loop": "Pretreatment / Water Plant", "classification": "Treated Water", "schedule": "Thursday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "P1.SP-13", "location": "From 2nd-stage R.O. to Tank 10,000 L", "loop": "Pretreatment / Water Plant", "classification": "Treated Water", "schedule": "Thursday", "alert": 250, "action": 500, "unit": "CFU/mL", "volume": 1, "method": "Pour Plate"}, {"id": "P1.SP-14", "location": "Sanitization sample point – buffer tank", "loop": "Pretreatment / Water Plant", "classification": "Purified Water", "schedule": "Thursday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-08", "location": "CIP System – VG 1200 technical area", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Thursday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-09", "location": "Tank 10,000 L feed – SDF", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Thursday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-10", "location": "Return loop before heat exchanger", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Thursday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "UP1-12", "location": "Glatt CIP System", "loop": "Solid Production Loop", "classification": "Purified Water", "schedule": "Thursday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "SP1.1-10", "location": "Sterile Media Room 1", "loop": "QC Loop", "classification": "Purified Water", "schedule": "Thursday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "SP1.1-11", "location": "Sterile Media Room 2", "loop": "QC Loop", "classification": "Purified Water", "schedule": "Thursday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "SP1.1-13", "location": "After storage tank and distribution pump", "loop": "QC Loop", "classification": "Purified Water", "schedule": "Thursday", "alert": 50, "action": 100, "unit": "CFU/mL", "volume": 1, "method": "Membrane Filtration"}, {"id": "SP1.3-01", "location": "Pump delivery – WFI sterile tank", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Daily (Sun-Thu)", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SP1.3-02", "location": "WFI supply to steam generator – before heat exchanger", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Daily (Sun-Thu)", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SP1.3-03", "location": "After heat exchanger – WFI sterile tank", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Daily (Sun-Thu)", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SP1.3-04", "location": "Before heat exchanger – WFI sterile tank", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Daily (Sun-Thu)", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "P1.3.SP-02", "location": "Distiller – sterile site", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Daily (Sun-Thu)", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SP1.3.1-01", "location": "Return loop before heat exchanger", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Daily (Sun-Thu)", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SP1.3.1-02", "location": "After heat exchanger", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Daily (Sun-Thu)", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SP1.3.1-03", "location": "After pump of BFS tank", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Daily (Sun-Thu)", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3-01", "location": "Washing Bay 1", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Sunday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3-02", "location": "Vial Washer – Bausch", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Sunday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3-03", "location": "Washing Bay 2", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Sunday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SL.01.SP-01", "location": "Steam generator – sterile site", "loop": "Liquid Sterile / Insulin", "classification": "Pure Steam", "schedule": "Sunday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3-04", "location": "Laundry Room 02G073", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Monday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3-05", "location": "Syntegon Washer 02G065", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Monday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3-06", "location": "Washing Bay 3", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Monday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3.1-01", "location": "Media Rack Room 1 – 02G096", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Monday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3.1-02", "location": "Media Rack Room 2 – 02G096", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Monday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3.1-03", "location": "BFS Formulation Room 02G100", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Monday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3-07", "location": "Laundry Room 02G043", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Tuesday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3-08", "location": "Technical Area 1", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Tuesday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3-09", "location": "Technical Area 2 – 02G056", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Tuesday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3-10", "location": "Technical Area 3 – 02G056", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Tuesday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3-11", "location": "Technical Area 4 – 02G056", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Tuesday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3.1-04", "location": "Washing Room 02G104", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Wednesday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3.1-05", "location": "Laundry Room 02G107", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Wednesday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3-12", "location": "Media Racks 02G087", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Wednesday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3-13", "location": "Media Racks 02G048", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Wednesday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "UP1.3-14", "location": "CIP Station", "loop": "Liquid Sterile / Insulin", "classification": "WFI", "schedule": "Wednesday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SL.01-UP-01", "location": "Autoclave 1", "loop": "Pure Steam", "classification": "Pure Steam", "schedule": "Thursday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SL.01-UP-02", "location": "Autoclave 2", "loop": "Pure Steam", "classification": "Pure Steam", "schedule": "Thursday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SL.01-UP-03", "location": "Charging – Syntegon", "loop": "Pure Steam", "classification": "Pure Steam", "schedule": "Thursday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SL.01-UP-04", "location": "Syntegon Filling Line", "loop": "Pure Steam", "classification": "Pure Steam", "schedule": "Thursday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SL.01-UP-05", "location": "B+S Filling Line", "loop": "Pure Steam", "classification": "Pure Steam", "schedule": "Thursday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SL.01-UP-06", "location": "Charging – B+S", "loop": "Pure Steam", "classification": "Pure Steam", "schedule": "Thursday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SL.01-UP-07", "location": "Intermediate B+S", "loop": "Pure Steam", "classification": "Pure Steam", "schedule": "Thursday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SL.01-UP-08", "location": "Solution Skid", "loop": "Pure Steam", "classification": "Pure Steam", "schedule": "Thursday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SL.01-UP-09", "location": "Media Rack 1", "loop": "Pure Steam", "classification": "Pure Steam", "schedule": "Thursday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SL.01-UP-10", "location": "Media Rack 2", "loop": "Pure Steam", "classification": "Pure Steam", "schedule": "Thursday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SL.01-UP-11", "location": "BFS Formulation – 02G100", "loop": "Pure Steam", "classification": "Pure Steam", "schedule": "Thursday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}, {"id": "SL.01-UP-12", "location": "Autoclave 3", "loop": "Pure Steam", "classification": "Pure Steam", "schedule": "Thursday", "alert": 5, "action": 10, "unit": "CFU/100 mL", "volume": 100, "method": "Membrane Filtration"}];
+
+    let database = [];
+    let currentClassFilter = 'All';
+
+    try {
+      database = JSON.parse(localStorage.getItem('water_system_logs') || '[]');
+      database.forEach(r => {
+        if (!r.status || r.status.includes("undefined")) {
+          const pt = masterPoints.find(p => p.id === r.pointId);
+          if (pt) {
+            const ev = evaluateResult(r.count, pt.alert, pt.action);
+            r.status = ev.statusText;
+            r.badgeClass = ev.badgeClass;
+            r.behavior = ev.behavior;
+          }
+        }
+      });
+      localStorage.setItem('water_system_logs', JSON.stringify(database));
+    } catch(e) {
+      database = [];
+    }
+
+    let trendChart = null;
+    let customRangeChart = null;
+    let loopsChart = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const today = new Date().toISOString().split('T')[0];
+      const datePicker = document.getElementById('dailyDatePicker');
+      if (datePicker) {
+        datePicker.value = today;
+      }
+      
+      updateDailyDate();
+
+      const searchSelect = document.getElementById('pointSearchSelect');
+      masterPoints.forEach(pt => {
+        const opt = document.createElement('option');
+        opt.value = pt.id;
+        opt.textContent = `${pt.id} — ${pt.location} (${pt.classification})`;
+        searchSelect.appendChild(opt);
+      });
+
+      renderMasterPointsTable();
+      renderMasterLogTable();
+      loadPointHistory();
+    });
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.add('active');
+      
+      const activeBtn = Array.from(document.querySelectorAll('.nav-btn')).find(b => b.getAttribute('onclick').includes(tabId));
+      if (activeBtn) activeBtn.classList.add('active');
+
+      if (tabId === 'point-history') {
+        loadPointHistory();
+      } else if (tabId === 'master-log') {
+        renderMasterLogTable();
+      }
+    }
+
+    function formatDateDMY(isoDateStr) {
+      if (!isoDateStr) return "";
+      const parts = isoDateStr.split('-');
+      if (parts.length === 3) {
+        return `${parts[2]}.${parts[1]}.${parts[0]}`;
+      }
+      return isoDateStr;
+    }
+
+    function filterByClass(className, btnElement) {
+      currentClassFilter = className;
+      document.querySelectorAll('#classificationFilterPills .pill-btn').forEach(b => b.classList.remove('active'));
+      btnElement.classList.add('active');
+      renderDailyPoints();
+    }
+
+    // Backup Functions
+    function exportBackup() {
+      if (database.length === 0) {
+        alert("No data available in database to backup!");
+        return;
+      }
+      const backupData = {
+        version: "1.0",
+        developer: "Gerges Fouad",
+        exportDate: new Date().toISOString(),
+        records: database
+      };
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData, null, 2));
+      const a = document.createElement('a');
+      a.href = dataStr;
+      a.download = `WaterSystem_Backup_${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("Backup exported successfully!");
+    }
+
+    function restoreBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.records)) {
+            if (confirm(`Are you sure you want to restore ${parsed.records.length} records? This will merge/replace current log data.`)) {
+              database = parsed.records;
+              localStorage.setItem('water_system_logs', JSON.stringify(database));
+              renderMasterLogTable();
+              renderDailyPoints();
+              loadPointHistory();
+              showToast("Backup restored successfully!");
+            }
+          } else {
+            alert("Invalid backup file structure!");
+          }
+        } catch(err) {
+          alert("Error parsing backup JSON file!");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function printDailyComplianceReport() {
+      const currentDate = document.getElementById('dailyDatePicker').value;
+      const currentDay = document.getElementById('dailyDaySelect').value;
+
+      if (!currentDate) {
+        alert("Please select a date first!");
+        return;
+      }
+
+      const scheduledPoints = masterPoints.filter(p => p.schedule === currentDay || p.schedule === "Daily (Sun-Thu)");
+      const dayRecords = database.filter(d => d.date === currentDate);
+      
+      let reportRows = [];
+      scheduledPoints.forEach((pt, index) => {
+        const rec = dayRecords.find(d => d.pointId === pt.id);
+        let count = "";
+        let status = "Not Tested / Pending";
+        let organism = "--";
+        let remarks = "--";
+
+        if (rec) {
+          count = rec.count;
+          status = rec.status;
+          organism = rec.organism || "--";
+          remarks = rec.remarks || "--";
+        } else {
+          const input = document.getElementById(`cfu-${pt.id}`);
+          const orgIn = document.getElementById(`org-${pt.id}`);
+          const remIn = document.getElementById(`rem-${pt.id}`);
+          if (input && input.value.trim() !== "") {
+            count = parseFloat(input.value.trim());
+            const ev = evaluateResult(count, pt.alert, pt.action);
+            status = ev.statusText;
+            organism = orgIn ? orgIn.value.trim() : "--";
+            remarks = remIn ? remIn.value.trim() : "--";
+          }
+        }
+
+        reportRows.push({
+          index: index + 1,
+          id: pt.id,
+          location: pt.location,
+          classification: pt.classification,
+          loop: pt.loop,
+          count: count,
+          unit: pt.unit,
+          alert: pt.alert,
+          action: pt.action,
+          status: status,
+          organism: organism,
+          remarks: remarks
+        });
+      });
+
+      const totalPoints = scheduledPoints.length;
+      const testedPoints = reportRows.filter(r => r.count !== "").length;
+      const passedPoints = reportRows.filter(r => r.status.includes("PASSED") || r.status.includes("NEAR")).length;
+      const alertHits = reportRows.filter(r => r.status.includes("ALERT HIT")).length;
+      const actionHits = reportRows.filter(r => r.status.includes("ACTION HIT")).length;
+      const complianceRate = testedPoints > 0 ? ((passedPoints / testedPoints) * 100).toFixed(1) : "0.0";
+
+      const printWin = window.open('', '_blank', 'width=900,height=700');
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="en" dir="ltr">
+        <head>
+          <meta charset="UTF-8">
+          <title>Daily Water System Microbial Compliance Report - ${currentDate}</title>
+          <style>
+            body { font-family: 'Segoe UI', Tahoma, sans-serif; color: #2C3E50; padding: 25px; margin: 0; line-height: 1.4; background: #fff; }
+            .report-header { text-align: center; border-bottom: 2px solid #1F497D; padding-bottom: 15px; margin-bottom: 20px; }
+            .report-header h1 { font-size: 1.3rem; color: #1F497D; margin-bottom: 5px; text-transform: uppercase; }
+            .report-header h2 { font-size: 1rem; color: #555; font-weight: normal; }
+            .dev-credit { font-size: 0.8rem; color: #666; margin-top: 5px; }
+            .meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: #F8FAFC; padding: 12px; border-radius: 6px; border: 1px solid #DDE4EC; margin-bottom: 20px; font-size: 0.88rem; }
+            .meta-item strong { color: #1F497D; }
+            .summary-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; text-align: center; }
+            .summary-box { background: #EBF2FA; border: 1px solid #B0C4DE; padding: 10px; border-radius: 6px; }
+            .summary-title { font-size: 0.75rem; color: #555; font-weight: bold; margin-bottom: 4px; }
+            .summary-val { font-size: 1.1rem; font-weight: bold; color: #1F497D; }
+            table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-bottom: 30px; }
+            th { background: #1F497D; color: #fff; padding: 8px 10px; text-align: left; border: 1px solid #143256; }
+            td { padding: 7px 10px; border: 1px solid #DDE4EC; vertical-align: middle; }
+            tr:nth-child(even) { background: #F8FAFC; }
+            .badge { padding: 3px 8px; border-radius: 10px; font-weight: bold; font-size: 0.72rem; display: inline-block; }
+            .b-pass { background: #D9EAD3; color: #274E13; }
+            .b-near { background: #CFE2F3; color: #0B5394; }
+            .b-alert { background: #FCE5CD; color: #B45F06; }
+            .b-action { background: #EAD1DC; color: #4C1130; }
+            .sign-section { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; margin-top: 40px; page-break-inside: avoid; }
+            .sign-box { border-top: 1.5px solid #2C3E50; padding-top: 8px; font-size: 0.85rem; }
+            @media print { body { padding: 10px; } .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="report-header">
+            <h1>Eva Pharma — Microbiology Department</h1>
+            <h2>Water System Microbial Monitoring & Compliance Certificate</h2>
+            <div class="dev-credit">System Developer: <strong>Gerges Fouad</strong></div>
+          </div>
+          <div class="meta-grid">
+            <div class="meta-item"><strong>Date:</strong> ${formatDateDMY(currentDate)}</div>
+            <div class="meta-item"><strong>Schedule Day:</strong> ${currentDay}</div>
+            <div class="meta-item"><strong>Compliance Rate:</strong> ${complianceRate}%</div>
+          </div>
+          <div class="summary-grid">
+            <div class="summary-box"><div class="summary-title">Scheduled</div><div class="summary-val">${totalPoints}</div></div>
+            <div class="summary-box"><div class="summary-title">Tested</div><div class="summary-val">${testedPoints}</div></div>
+            <div class="summary-box"><div class="summary-title">Passed</div><div class="summary-val" style="color:#27AE60;">${passedPoints}</div></div>
+            <div class="summary-box"><div class="summary-title">Alert Hits</div><div class="summary-val" style="color:#B45F06;">${alertHits}</div></div>
+            <div class="summary-box"><div class="summary-title">Action Hits (OOS)</div><div class="summary-val" style="color:#C00000;">${actionHits}</div></div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Point ID</th><th>Location</th><th>Classification</th><th>Loop</th><th>Count</th><th>Alert</th><th>Action</th><th>Status</th><th>Organism</th><th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${reportRows.map(r => `
+                <tr>
+                  <td>${r.index}</td>
+                  <td><strong>${r.id}</strong></td>
+                  <td>${r.location}</td>
+                  <td>${r.classification}</td>
+                  <td>${r.loop}</td>
+                  <td><strong>${r.count !== "" ? r.count + " " + r.unit.split('/')[1] || "" : "--"}</strong></td>
+                  <td>${r.alert}</td>
+                  <td>${r.action}</td>
+                  <td><span class="badge ${r.status.includes("PASSED") ? "b-pass" : (r.status.includes("NEAR") ? "b-near" : (r.status.includes("ALERT") ? "b-alert" : (r.status.includes("ACTION") ? "b-action" : "")))}">${r.status}</span></td>
+                  <td>${r.organism}</td>
+                  <td>${r.remarks}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div class="sign-section">
+            <div class="sign-box"><strong>Microbiology Specialist (Gerges Fouad):</strong><br><br>Name: _______________<br>Sig: _______________</div>
+            <div class="sign-box"><strong>Quality Assurance (QA):</strong><br><br>Name: _______________<br>Sig: _______________</div>
+          </div>
+          <div style="text-align: center; margin-top: 30px;" class="no-print">
+            <button onclick="window.print()" style="background:#1F497D; color:#white; border:none; padding:10px 25px; font-size:1rem; border-radius:6px; cursor:pointer; font-weight:bold;">🖨️ Print / Save as PDF</button>
+          </div>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+    }
+
+    function exportSingleDayCSV() {
+      const currentDate = document.getElementById('dailyDatePicker').value;
+      const currentDay = document.getElementById('dailyDaySelect').value;
+      if (!currentDate) { alert("Please select a date first!"); return; }
+
+      const dayRecords = database.filter(d => d.date === currentDate);
+      let filtered = masterPoints.filter(p => p.schedule === currentDay || p.schedule === "Daily (Sun-Thu)");
+      if (currentClassFilter !== 'All') {
+        filtered = filtered.filter(p => p.classification === currentClassFilter);
+      }
+
+      let exportList = [...dayRecords];
+      if (exportList.length === 0) {
+        filtered.forEach(pt => {
+          const cfuInput = document.getElementById(`cfu-${pt.id}`);
+          const orgInput = document.getElementById(`org-${pt.id}`);
+          const remInput = document.getElementById(`rem-${pt.id}`);
+          if (cfuInput && cfuInput.value.trim() !== "") {
+            const cfu = parseFloat(cfuInput.value.trim());
+            const ev = evaluateResult(cfu, pt.alert, pt.action);
+            exportList.push({
+              date: currentDate, day: currentDay, pointId: pt.id, location: pt.location,
+              classification: pt.classification, loop: pt.loop, count: cfu, unit: pt.unit,
+              alert: pt.alert, action: pt.action, status: ev.statusText,
+              organism: orgInput ? orgInput.value.trim() : "", remarks: remInput ? remInput.value.trim() : ""
+            });
+          }
+        });
+      }
+
+      if (exportList.length === 0) { alert(`No records found for date ${formatDateDMY(currentDate)}`); return; }
+
+      let csv = "\uFEFF";
+      csv += "Date,Day,Point ID,Location,Classification,Loop,Count CFU,Unit,Alert Limit,Action Limit,Status,Organism,Remarks\n";
+      exportList.forEach(r => {
+        csv += `"${formatDateDMY(r.date)}","${r.day}","${r.pointId}","${r.location}","${r.classification}","${r.loop}","${r.count}","${r.unit}","${r.alert}","${r.action}","${r.status}","${r.organism || ""}","${r.remarks || ""}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Water_System_Report_${currentDate}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Exported CSV successfully!`);
+    }
+
+    let autoSaveTimer = null;
+    function triggerAutoSave(pointId, alertLimit, actionLimit) {
+      handleDailyInput(pointId, alertLimit, actionLimit);
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        const currentDate = document.getElementById('dailyDatePicker').value;
+        const dateObj = new Date(currentDate + 'T00:00:00');
+        const exactDayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dateObj.getDay()];
+        
+        if (!currentDate) return;
+
+        const cfuInput = document.getElementById(`cfu-${pointId}`);
+        const orgInput = document.getElementById(`org-${pointId}`);
+        const remInput = document.getElementById(`rem-${pointId}`);
+        if (!cfuInput) return;
+
+        const val = cfuInput.value.trim();
+        const pt = masterPoints.find(p => p.id === pointId);
+        if (!pt) return;
+
+        if (val !== "") {
+          const cfu = parseFloat(val);
+          const evaluation = evaluateResult(cfu, pt.alert, pt.action);
+
+          const entry = {
+            date: currentDate, day: exactDayName, pointId: pt.id, location: pt.location,
+            classification: pt.classification, loop: pt.loop, count: cfu, unit: pt.unit,
+            alert: pt.alert, action: pt.action, status: evaluation.statusText,
+            badgeClass: evaluation.badgeClass, behavior: evaluation.behavior,
+            organism: orgInput ? orgInput.value.trim() : "", remarks: remInput ? remInput.value.trim() : ""
+          };
+
+          const existingIdx = database.findIndex(d => d.pointId === pt.id && d.date === currentDate);
+          if (existingIdx !== -1) { database[existingIdx] = entry; } else { database.push(entry); }
+
+          localStorage.setItem('water_system_logs', JSON.stringify(database));
+          renderMasterLogTable();
+          
+          const statusCell = document.getElementById(`status-cell-${pointId}`);
+          if (statusCell) {
+            const originalHTML = statusCell.innerHTML;
+            statusCell.innerHTML += ' <span style="font-size:0.7rem; color:#27AE60;" title="Auto-saved">💾</span>';
+            setTimeout(() => { if (statusCell.innerHTML.includes('💾')) { statusCell.innerHTML = originalHTML; } }, 1200);
+          }
+        }
+      }, 600);
+    }
+
+    function evaluateResult(count, alertLimit, actionLimit) {
+      if (count === "" || count === null || isNaN(count)) {
+        return { statusText: "--", badgeClass: "", behavior: "--" };
+      }
+      const val = parseFloat(count);
+      const alertVal = parseFloat(alertLimit);
+      const actionVal = parseFloat(actionLimit);
+
+      if (val > actionVal) {
+        return { statusText: "🟣 ACTION HIT (OOS)", badgeClass: "badge-action", behavior: "🚨 ACTION EXCEEDED" };
+      } else if (val > alertVal) {
+        return { statusText: "🔴 ALERT HIT", badgeClass: "badge-alert", behavior: "⚠️ ALERT EXCEEDED" };
+      } else if (val >= (0.8 * alertVal)) {
+        return { statusText: "🔷 NEAR ALERT", badgeClass: "badge-near", behavior: "📈 DRIFT NEAR ALERT" };
+      } else {
+        return { statusText: "✔ PASSED", badgeClass: "badge-pass", behavior: "✅ STABLE" };
+      }
+    }
+
+    function renderDailyPoints() {
+      const selectedDay = document.getElementById('dailyDaySelect').value;
+      const tbody = document.getElementById('dailyTableBody');
+      tbody.innerHTML = '';
+
+      if (selectedDay === "Friday" || selectedDay === "Saturday") {
+        document.getElementById('dailyPointsCountBadge').textContent = '0 Points (Weekend / No Sampling)';
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align: center; padding: 45px 20px; background-color: #F8FAFC;"><div style="font-size: 2.2rem; color: #94A3B8; margin-bottom: 10px;"><i class="fa-solid fa-mug-hot"></i></div><div style="font-size: 1.15rem; font-weight: 700; color: #475569;">No Water Samples Scheduled</div></td></tr>`;
+        return;
+      }
+
+      let filtered = masterPoints.filter(p => p.schedule === selectedDay || p.schedule === "Daily (Sun-Thu)");
+      
+      if (currentClassFilter !== 'All') {
+        filtered = filtered.filter(p => p.classification === currentClassFilter);
+      }
+
+      document.getElementById('dailyPointsCountBadge').textContent = `${filtered.length} Points`;
+
+      const currentDate = document.getElementById('dailyDatePicker').value;
+
+      filtered.forEach((pt, index) => {
+        const existingRecord = database.find(d => d.pointId === pt.id && d.date === currentDate);
+        const savedCount = existingRecord ? existingRecord.count : "";
+        const savedOrg = existingRecord ? (existingRecord.organism || "") : "";
+        const savedRem = existingRecord ? (existingRecord.remarks || "") : "";
+
+        const tr = document.createElement('tr');
+        tr.id = `daily-row-${pt.id}`;
+        tr.innerHTML = `
+          <td style="font-weight:700;">${index + 1}</td>
+          <td style="font-weight:700; color:var(--primary);">${pt.id}</td>
+          <td>${pt.location}</td>
+          <td><span style="font-size:0.8rem; background:#EDF2F7; padding:2px 6px; border-radius:4px;">${pt.classification}</span></td>
+          <td>${pt.loop}</td>
+          <td>
+            <input type="number" step="any" min="0" class="input-cfu" id="cfu-${pt.id}" value="${savedCount}" 
+                   oninput="triggerAutoSave('${pt.id}', ${pt.alert}, ${pt.action})" 
+                   onkeydown="handleKeyNavigation(event, ${index})" placeholder="CFU">
+          </td>
+          <td style="font-weight:600; color:var(--text-muted);">${pt.unit}</td>
+          <td style="font-weight:700; color:#B45F06;">${pt.alert}</td>
+          <td style="font-weight:700; color:#4C1130;">${pt.action}</td>
+          <td id="status-cell-${pt.id}"><span class="badge" style="color:#aaa;">Pending Entry</span></td>
+          <td><input type="text" class="form-control" style="padding:4px 8px; font-size:0.85rem;" id="org-${pt.id}" value="${savedOrg}" placeholder="Optional ID"></td>
+          <td><input type="text" class="form-control" style="padding:4px 8px; font-size:0.85rem;" id="rem-${pt.id}" value="${savedRem}" placeholder="Remarks"></td>
+        `;
+        tbody.appendChild(tr);
+
+        if (savedCount !== "") {
+          handleDailyInput(pt.id, pt.alert, pt.action);
+        }
+      });
+    }
+
+    function handleKeyNavigation(event, currentIndex) {
+      if (event.key === "Enter" || event.key === "ArrowDown") {
+        event.preventDefault();
+        const allInputs = Array.from(document.querySelectorAll('#dailyTableBody .input-cfu'));
+        if (currentIndex + 1 < allInputs.length) { allInputs[currentIndex + 1].focus(); allInputs[currentIndex + 1].select(); }
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        const allInputs = Array.from(document.querySelectorAll('#dailyTableBody .input-cfu'));
+        if (currentIndex - 1 >= 0) { allInputs[currentIndex - 1].focus(); allInputs[currentIndex - 1].select(); }
+      }
+    }
+
+    function handleDailyInput(pointId, alertLimit, actionLimit) {
+      const input = document.getElementById(`cfu-${pointId}`);
+      const statusCell = document.getElementById(`status-cell-${pointId}`);
+      const val = input.value.trim();
+
+      if (val === "") {
+        statusCell.innerHTML = '<span class="badge" style="color:#aaa;">Pending Entry</span>';
+        return;
+      }
+
+      const result = evaluateResult(val, alertLimit, actionLimit);
+      statusCell.innerHTML = `<span class="badge ${result.badgeClass}">${result.statusText}</span>`;
+    }
+
+    function updateDateFromDay() {
+      const daySelect = document.getElementById('dailyDaySelect');
+      const datePicker = document.getElementById('dailyDatePicker');
+      const selectedDayName = daySelect.value;
+      const dayMap = { 'Sunday': 0, 'Monday': 1, 'Tuesday': 2, 'Wednesday': 3, 'Thursday': 4, 'Friday': 5, 'Saturday': 6 };
+      const targetDayOfWeek = dayMap[selectedDayName];
+      if (targetDayOfWeek === undefined) return;
+
+      let baseDate = datePicker.value ? new Date(datePicker.value + 'T00:00:00') : new Date();
+      if (isNaN(baseDate.getTime())) baseDate = new Date();
+
+      baseDate.setDate(baseDate.getDate() + (targetDayOfWeek - baseDate.getDay()));
+      datePicker.value = `${baseDate.getFullYear()}-${String(baseDate.getMonth() + 1).padStart(2, '0')}-${String(baseDate.getDate()).padStart(2, '0')}`;
+      renderDailyPoints();
+    }
+
+    function updateDailyDate() {
+      const picker = document.getElementById('dailyDatePicker');
+      if (!picker.value) return;
+      const dateObj = new Date(picker.value + 'T00:00:00');
+      const dayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dateObj.getDay()];
+      
+      const daySelect = document.getElementById('dailyDaySelect');
+      if (daySelect.value !== dayName) {
+        daySelect.value = dayName;
+      }
+      renderDailyPoints();
+    }
+
+    function setAllZeros() {
+      const selectedDay = document.getElementById('dailyDaySelect').value;
+      let filtered = masterPoints.filter(p => p.schedule === selectedDay || p.schedule === "Daily (Sun-Thu)");
+      if (currentClassFilter !== 'All') filtered = filtered.filter(p => p.classification === currentClassFilter);
+      
+      filtered.forEach(pt => {
+        const input = document.getElementById(`cfu-${pt.id}`);
+        if (input) { input.value = "0"; handleDailyInput(pt.id, pt.alert, pt.action); }
+      });
+      showToast("Active points set to 0 CFU.");
+    }
+
+    function fillEmptyWithZeros() {
+      const selectedDay = document.getElementById('dailyDaySelect').value;
+      let filtered = masterPoints.filter(p => p.schedule === selectedDay || p.schedule === "Daily (Sun-Thu)");
+      if (currentClassFilter !== 'All') filtered = filtered.filter(p => p.classification === currentClassFilter);
+
+      filtered.forEach(pt => {
+        const input = document.getElementById(`cfu-${pt.id}`);
+        if (input && input.value.trim() === "") { input.value = "0"; handleDailyInput(pt.id, pt.alert, pt.action); }
+      });
+      showToast("Filled blank inputs with 0 CFU.");
+    }
+
+    function clearDailyInputs() {
+      if (confirm("Clear all entered counts in current view?")) {
+        document.querySelectorAll('#dailyTableBody .input-cfu').forEach(inp => {
+          inp.value = "";
+          const statusCell = document.getElementById(`status-cell-${inp.id.replace('cfu-', '')}`);
+          if (statusCell) statusCell.innerHTML = '<span class="badge" style="color:#aaa;">Pending Entry</span>';
+        });
+      }
+    }
+
+    function saveDailyResults() {
+      const date = document.getElementById('dailyDatePicker').value;
+      if (!date) { alert("Please select a date first!"); return; }
+
+      const dateObj = new Date(date + 'T00:00:00');
+      const exactDayName = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dateObj.getDay()];
+
+      let savedCount = 0;
+      let filtered = masterPoints.filter(p => p.schedule === exactDayName || p.schedule === "Daily (Sun-Thu)");
+      if (currentClassFilter !== 'All') filtered = filtered.filter(p => p.classification === currentClassFilter);
+
+      filtered.forEach(pt => {
+        const cfuInput = document.getElementById(`cfu-${pt.id}`);
+        const orgInput = document.getElementById(`org-${pt.id}`);
+        const remInput = document.getElementById(`rem-${pt.id}`);
+        let cfuVal = cfuInput ? cfuInput.value.trim() : "";
+
+        if (cfuVal === "" && document.getElementById('defaultZeroToggle').checked) cfuVal = "0";
+
+        if (cfuVal !== "") {
+          const cfu = parseFloat(cfuVal);
+          const evaluation = evaluateResult(cfu, pt.alert, pt.action);
+          const entry = {
+            date: date, day: exactDayName, pointId: pt.id, location: pt.location,
+            classification: pt.classification, loop: pt.loop, count: cfu, unit: pt.unit,
+            alert: pt.alert, action: pt.action, status: evaluation.statusText,
+            badgeClass: evaluation.badgeClass, behavior: evaluation.behavior,
+            organism: orgInput ? orgInput.value.trim() : "", remarks: remInput ? remInput.value.trim() : ""
+          };
+
+          const existingIdx = database.findIndex(d => d.pointId === pt.id && d.date === date);
+          if (existingIdx !== -1) { database[existingIdx] = entry; } else { database.push(entry); }
+          savedCount++;
+        }
+      });
+
+      if (savedCount === 0) { alert("Please enter readings before saving."); return; }
+      localStorage.setItem('water_system_logs', JSON.stringify(database));
+      renderMasterLogTable();
+      showToast(`Successfully saved ${savedCount} records!`);
+    }
+
+    function loadPointHistory() {
+      const pointId = document.getElementById('pointSearchSelect').value;
+      const pt = masterPoints.find(p => p.id === pointId);
+      if (!pt) return;
+
+      document.getElementById('pointMetaLocation').value = pt.location;
+      document.getElementById('pointMetaGrade').value = `${pt.classification} | Alert: ${pt.alert} ${pt.unit} | Action: ${pt.action} ${pt.unit}`;
+      const records = database.filter(d => d.pointId === pointId).sort((a,b) => new Date(a.date) - new Date(b.date));
+
+      const now = new Date();
+      const calcPeriod = (days) => {
+        const f = days === 9999 ? records : records.filter(r => (now - new Date(r.date)) / (1000*60*60*24) <= days);
+        const pass = f.filter(r => r.status.includes("PASSED") || r.status.includes("NEAR")).length;
+        const counts = f.map(r => r.count);
+        return { total: f.length, max: counts.length ? Math.max(...counts) : 0, compRate: f.length ? ((pass/f.length)*100).toFixed(1)+'%' : '100%' };
+      };
+
+      const s30 = calcPeriod(30), s90 = calcPeriod(90), s365 = calcPeriod(365), sAll = calcPeriod(9999);
+      document.getElementById('pointStatsGrid').innerHTML = `
+        <div class="stat-card"><div class="stat-title">Last 30 Days</div><div class="stat-value">${s30.total}</div><div style="font-size:0.75rem; color:#27AE60;">Comp: ${s30.compRate}</div></div>
+        <div class="stat-card"><div class="stat-title">Last 90 Days</div><div class="stat-value">${s90.total}</div><div style="font-size:0.75rem; color:#27AE60;">Comp: ${s90.compRate}</div></div>
+        <div class="stat-card"><div class="stat-title">Last 365 Days</div><div class="stat-value">${s365.total}</div><div style="font-size:0.75rem; color:#27AE60;">Comp: ${s365.compRate}</div></div>
+        <div class="stat-card"><div class="stat-title">All Time</div><div class="stat-value">${sAll.total}</div><div style="font-size:0.75rem; color:var(--primary);">Max: ${sAll.max}</div></div>
+      `;
+
+      const tbody = document.getElementById('pointHistoryTableBody');
+      tbody.innerHTML = records.length === 0 ? `<tr><td colspan="10" style="text-align: center; padding: 25px;">No records found.</td></tr>` : 
+        records.map((rec, idx) => `
+          <tr>
+            <td style="font-weight:700;">${idx + 1}</td>
+            <td style="font-weight:700; color:var(--primary);">${formatDateDMY(rec.date)}</td>
+            <td>${rec.day}</td>
+            <td style="font-weight:700;">${rec.count}</td>
+            <td>${rec.alert}</td>
+            <td>${rec.action}</td>
+            <td><span class="badge ${rec.badgeClass}">${rec.status}</span></td>
+            <td>${rec.behavior}</td>
+            <td>${rec.organism || "--"}</td>
+            <td>${rec.remarks || "--"}</td>
+          </tr>
+        `).join('');
+
+      renderTrendChart(records, pt);
+    }
+
+    function renderTrendChart(records, pt) {
+      const ctx = document.getElementById('trendChartCanvas').getContext('2d');
+      if (trendChart) trendChart.destroy();
+      trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: records.length ? records.map(r => formatDateDMY(r.date)) : ['No Data'],
+          datasets: [
+            { label: `Count (${pt.unit})`, data: records.map(r => r.count), borderColor: '#1F497D', backgroundColor: 'rgba(31,73,125,0.1)', borderWidth: 2.5, tension: 0.2, fill: true },
+            { label: `Alert (${pt.alert})`, data: records.map(() => pt.alert), borderColor: '#B45F06', borderWidth: 2, borderDash: [6,4], pointRadius: 0, fill: false },
+            { label: `Action (${pt.action})`, data: records.map(() => pt.action), borderColor: '#C00000', borderWidth: 2.5, borderDash: [4,4], pointRadius: 0, fill: false }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    function renderCustomRangeCharts(filteredDb) {
+      const dateMap = {};
+      filteredDb.forEach(r => {
+        if (!dateMap[r.date]) dateMap[r.date] = { sum: 0, count: 0 };
+        dateMap[r.date].sum += parseFloat(r.count || 0);
+        dateMap[r.date].count += 1;
+      });
+      const sortedDates = Object.keys(dateMap).sort((a,b) => new Date(a) - new Date(b));
+      const avgDateValues = sortedDates.map(d => (dateMap[d].sum / dateMap[d].count).toFixed(1));
+
+      const ctxTrend = document.getElementById('customRangeTrendCanvas');
+      if (ctxTrend) {
+        if (customRangeChart) customRangeChart.destroy();
+        customRangeChart = new Chart(ctxTrend.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: sortedDates.length ? sortedDates.map(formatDateDMY) : ['No Data'],
+            datasets: [{ label: 'Average CFU (Filtered Range & Class)', data: avgDateValues.length ? avgDateValues : [0], borderColor: '#27AE60', backgroundColor: 'rgba(39,174,96,0.1)', borderWidth: 2.5, tension: 0.2, fill: true }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Bioburden Trend (Filtered Range & Water Class)' } }, scales: { y: { beginAtZero: true } } }
+        });
+      }
+
+      const loopsMap = {};
+      filteredDb.forEach(r => {
+        const loop = r.loop || "Other";
+        if (!loopsMap[loop]) loopsMap[loop] = { sum: 0, count: 0 };
+        loopsMap[loop].sum += parseFloat(r.count || 0);
+        loopsMap[loop].count += 1;
+      });
+      const loopNames = Object.keys(loopsMap);
+      const loopAvgs = loopNames.map(l => (loopsMap[l].sum / loopsMap[l].count).toFixed(1));
+
+      const ctxLoops = document.getElementById('loopsChartCanvas');
+      if (ctxLoops) {
+        if (loopsChart) loopsChart.destroy();
+        loopsChart = new Chart(ctxLoops.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: loopNames.length ? loopNames : ['No Data'],
+            datasets: [{ label: 'Average CFU', data: loopAvgs.length ? loopAvgs : [0], backgroundColor: ['#1F497D', '#27AE60', '#2980B9', '#8E44AD', '#E67E22'], borderWidth: 1 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Water Loops Comparison (Filtered Range & Water Class)' } }, scales: { y: { beginAtZero: true } } }
+        });
+      }
+    }
+
+    function resetDateFilter() {
+      document.getElementById('filterFromDate').value = "";
+      document.getElementById('filterToDate').value = "";
+      document.getElementById('filterWaterClass').value = "All";
+      renderMasterLogTable();
+    }
+
+    function renderMasterLogTable() {
+      const tbody = document.getElementById('masterLogTableBody');
+      tbody.innerHTML = '';
+
+      const fromVal = document.getElementById('filterFromDate').value;
+      const toVal = document.getElementById('filterToDate').value;
+      const classVal = document.getElementById('filterWaterClass').value;
+
+      let filteredDb = database;
+      if (fromVal) {
+        filteredDb = filteredDb.filter(r => r.date >= fromVal);
+      }
+      if (toVal) {
+        filteredDb = filteredDb.filter(r => r.date <= toVal);
+      }
+      if (classVal && classVal !== 'All') {
+        filteredDb = filteredDb.filter(r => r.classification === classVal);
+      }
+
+      renderCustomRangeCharts(filteredDb);
+
+      if (filteredDb.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="13" style="text-align: center; padding: 25px; color: var(--text-muted);">No records found for the selected date range or water class.</td></tr>`;
+        return;
+      }
+
+      filteredDb.slice().reverse().forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${filteredDb.length - idx}</td>
+          <td style="font-weight:700;">${formatDateDMY(r.date)}</td>
+          <td>${r.day}</td>
+          <td style="font-weight:700; color:var(--primary);">${r.pointId}</td>
+          <td>${r.location}</td>
+          <td>${r.classification}</td>
+          <td style="font-weight:700;">${r.count}</td>
+          <td>${r.unit}</td>
+          <td>${r.alert}</td>
+          <td>${r.action}</td>
+          <td><span class="badge ${r.badgeClass}">${r.status}</span></td>
+          <td>${r.organism || "--"}</td>
+          <td>${r.remarks || "--"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderMasterPointsTable() {
+      const tbody = document.getElementById('masterPointsTableBody');
+      tbody.innerHTML = masterPoints.map((pt, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td style="font-weight:700; color:var(--primary);">${pt.id}</td>
+          <td>${pt.location}</td>
+          <td>${pt.loop}</td>
+          <td>${pt.classification}</td>
+          <td>${pt.schedule}</td>
+          <td style="font-weight:700; color:#B45F06;">${pt.alert}</td>
+          <td style="font-weight:700; color:#4C1130;">${pt.action}</td>
+          <td>${pt.unit}</td>
+          <td>${pt.volume} mL</td>
+          <td>${pt.method}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportToCSV() {
+      if (database.length === 0) { alert("No data available to export!"); return; }
+      let csv = "\uFEFF";
+      csv += "Date,Day,Point ID,Location,Classification,Loop,Count CFU,Unit,Alert Limit,Action Limit,Status,Organism,Remarks\n";
+      database.forEach(r => {
+        csv += `"${formatDateDMY(r.date)}","${r.day}","${r.pointId}","${r.location}","${r.classification}","${r.loop}","${r.count}","${r.unit}","${r.alert}","${r.action}","${r.status}","${r.organism || ""}","${r.remarks || ""}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Water_System_Log_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+
+    function clearAllData() {
+      if (confirm("Are you sure you want to clear and reset the entire historical master log?")) {
+        database = [];
+        localStorage.removeItem('water_system_logs');
+        renderMasterLogTable();
+        loadPointHistory();
+        showToast("Master log cleared successfully.");
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.querySelector('span').textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+  </script>
+</body>
